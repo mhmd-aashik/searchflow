@@ -1,6 +1,7 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { Trie } from './structures/trie.js';
 import { SEARCH_DATA } from './data/search.data.js';
+import { SEARCH_POPULARITY } from './data/search-popularity.data.js';
 
 @Injectable()
 export class SearchService implements OnModuleInit {
@@ -17,6 +18,15 @@ export class SearchService implements OnModuleInit {
 
     if (!normalizedQuery) return [];
 
-    return this.trie.search(normalizedQuery, limit);
+    const candidates = this.trie.search(normalizedQuery, SEARCH_DATA.length);
+
+    return candidates
+      .sort((a, b) => {
+        const scoreA = SEARCH_POPULARITY[a] ?? 0;
+        const scoreB = SEARCH_POPULARITY[b] ?? 0;
+
+        return scoreB - scoreA || a.localeCompare(b);
+      })
+      .slice(0, limit);
   }
 }
